@@ -41,19 +41,25 @@ addon.RINGS = addon:T({
 		hotkey = 'ALT-1',
 
 		-- demons
+		{'spell', 712, show='[game:forever]'}, -- Succubus (Forever)
 		{'spell', 30146}, -- Felguard
 		{'spell', 691}, -- Felhunter
 		{'spell', 688}, -- Imp
 		{'spell', 697}, -- Voidwalker
-		{'spell', 366222}, -- Succubus
+		{'spell', 366222, show='[game:modern]'}, -- Succubus (Retail)
 
 		-- add some utility here as well, because why not
 		{'spell', 698, show='[group]'}, -- Ritual of Summoning
-		{'spell', 6201, show='[nogroup]'}, -- Create Healthstone
+		{'spell', 6201, show='[nogroup][game:forever]'}, -- Create Healthstone
 		{'spell', 29893, show='[group]'}, -- Soulwell
+		{'spell', 693, show='[game:forever]'}, -- Create Soulstone
 
 		-- Fel Domination last so it's in a convenient spot
 		{'spell', 333889}, -- Fel Domination
+
+		-- Buffs (Forever)
+		{'spell', 696, show='[game:forever,noknown:706]'}, -- Demon Skin
+		{'spell', 706, show='[game:forever]'}, -- Demon Armor (replaces Demon Skin)
 	},
 	{
 		name = addonName .. 'Rogue',
