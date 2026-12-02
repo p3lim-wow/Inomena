@@ -13,6 +13,12 @@ local PET_MACRO = [[
 /cast [@pet,nodead,exists] {{spell:136}}
 ]]
 
+local function getPetByID(petID)
+	if addon:IsRetail() then
+		return (select(2, C_PetJournal.FindPetIDByName((C_PetJournal.GetPetInfoBySpeciesID(petID)))))
+	end
+end
+
 addon.RINGS = addon:T({
 	-- class utility rings
 	{
@@ -443,7 +449,7 @@ addon.RINGS = addon:T({
 		extends = 'CommonTrades', -- base off of a ring provided by OPie
 
 		-- Pierre companion acts as an instant mobile campfire
-		{'battlepet', (select(2, C_PetJournal.FindPetIDByName((C_PetJournal.GetPetInfoBySpeciesID(1204)))))}, -- Pierre
+		{'battlepet', getPetByID(1204)}, -- Pierre
 
 		-- misc utility that aren't really tradeskills but I like to have them in this ring
 		{'spell', 83958}, -- Mobile Banking
