@@ -93,3 +93,6 @@ function addon:UPDATE_INVENTORY_DURABILITY()
 		Minimap:SetBorderColor(0, 0, 0)
 	end
 end
+
+-- Edit Mode handles eye position, we just have to raise it
+QueueStatusButton:SetFrameStrata('HIGH')

@@ -104,6 +104,12 @@ local SETTINGS = {
 			[Enum.EditModeMinimapSetting.IconScale] = 100,
 		},
 	},
+	QueueStatusButton = {
+		anchor = {'TOPRIGHT', Minimap, -10, -10},
+		settings = {
+			[Enum.EditModeGroupFinderSetting.Size] = 70,
+		},
+	},
 	ChatFrame1 = {
 		anchor = {'BOTTOMLEFT', UIParent},
 		settings = {
@@ -171,20 +177,7 @@ local SETTINGS = {
 	},
 }
 
-if addon:IsRetail() then
-	SETTINGS.MicroMenuContainer = {
-		-- we hide this but reanchor the LFG eye
-		settings = {
-			[Enum.EditModeMicroMenuSetting.EyeSize] = 70,
-		},
-	}
-else
-	SETTINGS.QueueStatusButton = {
-		anchor = {'TOPRIGHT', Minimap, -10, -10},
-		settings = {
-			[Enum.EditModeGroupFinderSetting.Size] = 70,
-		},
-	}
+if addon:IsForever() then
 	SETTINGS[MainActionBar.EndCaps.LeftEndCap] = {
 		settings = {
 			[Enum.EditModeMainActionBarEndCapSetting.Hidden] = 1,
