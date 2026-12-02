@@ -453,6 +453,7 @@ addon.RINGS = addon:T({
 	{
 		name = addonName .. 'TradeSkill',
 		extends = 'CommonTrades', -- base off of a ring provided by OPie
+		hotkey = 'ALT-T',
 
 		-- Pierre companion acts as an instant mobile campfire
 		{'battlepet', getPetByID(1204)}, -- Pierre
