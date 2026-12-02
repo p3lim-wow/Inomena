@@ -40,11 +40,22 @@ function addon.unitShared.PostCreateAura(element, button, options)
 		Count:SetSmoothScaling(true) -- for nameplates
 	end
 
+	if not element.__owner.dispelColors then
+		-- we cache colors for the unit frame in a plain RGB table, as the aura container system
+		-- uses securecall to call the color map for dispel type textures, which copies the entire
+		-- structure of each color (including methods and all the other crap oUF adds to it), which
+		-- is extremely expensive on first nameplate spawn. doing this literally halves the cost.
+		element.__owner.dispelColors = {}
+		for dispelName, color in next, element.__owner.colors.dispel do
+			element.__owner.dispelColors[dispelName] = {r = color.r, g = color.g, b = color.b}
+		end
+	end
+
 	local borderOptions = {
 		style = Enum.CustomAuraButtonDispelTypeTextureStyle.PreserveAsset,
 		showWhenHarmful = not (options.hideDebuffBorder or element.hideDebuffBorder),
 		showWhenHelpful = (options.showCustomBuffBorder or element.showCustomBuffBorder),
-		customDispelColorMap = element.__owner.colors.dispel,
+		customDispelColorMap = element.__owner.dispelColors,
 	}
 
 	-- we have to duplicate our backdrop border because both .showWithoutDispelType and
