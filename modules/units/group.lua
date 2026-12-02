@@ -31,6 +31,10 @@ local DEBUFF_FILTER_RAID = CreateFromMixins(DEBUFF_FILTER, {
 	[390435] = true, -- Exhaustion
 })
 
+local BUFF_INCLUDE = {
+	[1240849] = addon.PLAYER_CLASS == 'PRIEST', -- Prayer of Mending
+}
+
 local function overrideDisplayPower(element, unit)
 	if addon:IsForever() and UnitHasPowerType(unit, Enum.PowerType.Mana) then
 		-- show mana for anyone that uses it
@@ -192,6 +196,12 @@ local function style(self, unit, isRaidStyle)
 		candidateFilters = {
 			excludeSpellIDs = CLASS_BUFFS,
 		},
+	})
+	Buffs:AddGroup('HELPFUL', {
+		candidateFilters = {
+			-- any buffs that is not covered by HELPFUL|PLAYER for some reason
+			includeSpellIDs = BUFF_INCLUDE,
+		}
 	})
 	Buffs:AddSlot('HELPFUL|BIG_DEFENSIVE|!EXTERNAL_DEFENSIVE', {
 		-- I wish we could combine BIG_ and EXTERNAL_
