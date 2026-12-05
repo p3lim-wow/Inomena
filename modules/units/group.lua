@@ -314,7 +314,7 @@ end
 local RAID_VISIBILITY = 'custom [@raid1,exists] show; hide'
 local PARTY_VISIBILITY = 'custom [@raid1,exists] hide; [@party1,exists] show; hide'
 
-SpawnHeader(partyStyle, nil, addon:T({
+local party = SpawnHeader(partyStyle, nil, addon:T({
 	showParty = true,
 	showPlayer = true,
 	showRaid = false,
@@ -323,7 +323,21 @@ SpawnHeader(partyStyle, nil, addon:T({
 		self:SetWidth(144)
 		self:SetHeight(52)
 	]]
-}), 'RIGHT', UIParent, 'CENTER', -360, 0):SetVisibility(PARTY_VISIBILITY)
+}), 'RIGHT', UIParent, 'CENTER', -360, 0)
+party:SetVisibility(PARTY_VISIBILITY)
+
+if addon:IsForever() then
+	SpawnHeader(partyStyle, 'SecureGroupPetHeaderTemplate', addon:T({
+		showParty = true,
+		showPlayer = false,
+		showRaid = false,
+		maxColumns = 1,
+		['oUF-initialConfigFunction'] = [[
+			self:SetWidth(144)
+			self:SetHeight(26)
+		]]
+	}), 'TOPRIGHT', party, 'BOTTOMRIGHT', 0, -addon.SPACING):SetVisibility(PARTY_VISIBILITY)
+end
 
 local raid = SpawnHeader(raidStyle, nil, addon:T({
 	showRaid = true,
