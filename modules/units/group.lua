@@ -1,6 +1,8 @@
 local _, addon = ...
 local oUF = addon.oUF
 
+local LS = LibStub and LibStub('LibSpecialization', true)
+
 local CLASS_BUFFS = {}; do
 	local function addSpells(spells)
 		if type(spells) == 'table' then
@@ -287,10 +289,8 @@ oUF:RegisterStyle(raidStyle, function(self, unit)
 	style(self, unit, true)
 end)
 
-local headers = {}
-
 local SpawnHeader; do
-	local ATTRIBUTES = {
+	local SHARED_ATTRIBUTES = {
 		groupBy = 'ASSIGNEDROLE',
 		groupingOrder = 'TANK,HEALER,DAMAGER',
 		columnAnchorPoint = 'RIGHT',
@@ -300,70 +300,32 @@ local SpawnHeader; do
 		yOffset = -addon.SPACING,
 	}
 
-	function SpawnHeader(self, styleName, role, attributes, ...)
-		self:SetActiveStyle(styleName)
+	function SpawnHeader(styleName, template, attributes, ...)
+		oUF:SetActiveStyle(styleName)
 
-		local spec
-		if addon:IsForever() then
-			spec = ''
-		else
-			local specs = addon:T()
-			for specIndex, specRole in next, addon.CLASS_SPECIALIZATION_ROLE[addon.PLAYER_CLASS] do
-				if role:sub(1, 1) == '!' then
-					if specRole ~= role:sub(2) then
-						specs:insert(specIndex)
-					end
-				elseif specRole == role then
-					specs:insert(specIndex)
-				end
-			end
-
-			if #specs == 0 then
-				return
-			end
-
-			spec = ',spec:' .. specs:concat('/')
-		end
-
-		local visibility
-		if attributes.showRaid then
-			visibility = 'custom [group:raid' .. spec .. '] show; hide'
-		else
-			visibility = 'custom [group:party,nogroup:raid' .. spec .. '] show; hide'
-		end
-
-		local header = self:SpawnHeader(nil, nil, attributes:merge(ATTRIBUTES))
+		local header = oUF:SpawnHeader(nil, template, attributes:merge(SHARED_ATTRIBUTES))
 		header:SetPoint(...)
-		header:SetVisibility(visibility)
 		addon:PixelPerfect(header)
 
 		return header
 	end
 end
 
--- same party frames for all roles, so we use a fake negative role to match all roles
-SpawnHeader(oUF, partyStyle, '!ALL', addon:T({
+local RAID_VISIBILITY = 'custom [@raid1,exists] show; hide'
+local PARTY_VISIBILITY = 'custom [@raid1,exists] hide; [@party1,exists] show; hide'
+
+SpawnHeader(partyStyle, nil, addon:T({
 	showParty = true,
 	showPlayer = true,
+	showRaid = false,
 	maxColumns = 1,
 	['oUF-initialConfigFunction'] = [[
 		self:SetWidth(144)
 		self:SetHeight(52)
 	]]
-}), 'RIGHT', UIParent, 'CENTER', -360, 0)
+}), 'RIGHT', UIParent, 'CENTER', -360, 0):SetVisibility(PARTY_VISIBILITY)
 
--- healer-specific raid
-headers.HEALER = SpawnHeader(oUF, raidStyle, 'HEALER', addon:T({
-	showRaid = true,
-	maxColumns = 8,
-	['oUF-initialConfigFunction'] = [[
-		self:SetWidth(92)
-		self:SetHeight(48)
-	]]
-}), 'RIGHT', UIParent, 'CENTER', -300, 0)
-
--- dmg & tank use the same raid layout
-headers.OTHER = SpawnHeader(oUF, raidStyle, '!HEALER', addon:T({
+local raid = SpawnHeader(raidStyle, nil, addon:T({
 	showRaid = true,
 	maxColumns = 8,
 	['oUF-initialConfigFunction'] = [[
@@ -372,29 +334,37 @@ headers.OTHER = SpawnHeader(oUF, raidStyle, '!HEALER', addon:T({
 	]]
 }), 'RIGHT', UIParent, 'CENTER', -500, -90)
 
-if addon:IsForever() then
-	local LS = LibStub and LibStub('LibSpecialization', true)
-	if LS then
-		local function updateRaidLayout()
-			local _, role = LS.MySpecialization()
-			if role == 'HEALER' then
-				if headers.HEALER.visibility ~= 'hide' then
-					headers.HEALER:SetVisibility('custom [group:raid] show; hide')
-					headers.OTHER:SetVisibility('hide')
-				end
-			else
-				if headers.OTHER.visibility ~= 'hide' then
-					headers.OTHER:SetVisibility('custom [group:raid] show; hide')
-					headers.HEALER:SetVisibility('hide')
-				end
-			end
-		end
+local raidHeal = SpawnHeader(raidStyle, nil, addon:T({
+	showRaid = true,
+	maxColumns = 8,
+	['oUF-initialConfigFunction'] = [[
+		self:SetWidth(92)
+		self:SetHeight(48)
+	]]
+}), 'RIGHT', UIParent, 'CENTER', -300, 0)
 
-		LS.RegisterPlayerSpecChange(addon, function()
-			addon:Defer(updateRaidLayout)
-		end)
-	else
-		-- default to healer layout
-		headers.OTHER:SetVisibility('hide')
+local activeRole
+local function updateVisibility()
+	local role = 'OTHER'
+	if LS then
+		local _, specRole = LS.MySpecialization()
+		if specRole == 'HEALER' then
+			role = 'HEALER'
+		end
 	end
+
+	if role ~= activeRole then
+		activeRole = role
+
+		raid:SetVisibility(role ~= 'HEALER' and RAID_VISIBILITY or 'hide')
+		raidHeal:SetVisibility(role == 'HEALER' and RAID_VISIBILITY or 'hide')
+	end
+end
+
+updateVisibility()
+
+if LS then
+	LS.RegisterPlayerSpecChange(addon, function()
+		addon:Defer(updateVisibility)
+	end)
 end
