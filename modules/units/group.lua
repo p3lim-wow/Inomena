@@ -38,7 +38,7 @@ local BUFF_INCLUDE = {
 }
 
 local function overrideDisplayPower(element, unit)
-	if addon:IsForever() and UnitHasPowerType(unit, Enum.PowerType.Mana) then
+	if addon:IsForever() and UnitHasPowerType(unit, Enum.PowerType.Mana) and not UnitIsOtherPlayersPet(unit) then
 		-- show mana for anyone that uses it
 		return Enum.PowerType.Mana
 	else
