@@ -311,9 +311,6 @@ local SpawnHeader; do
 	end
 end
 
-local RAID_VISIBILITY = 'custom [@raid1,exists] show; hide'
-local PARTY_VISIBILITY = 'custom [@raid1,exists] hide; [@party1,exists] show; hide'
-
 local party = SpawnHeader(partyStyle, nil, addon:T({
 	showParty = true,
 	showPlayer = true,
@@ -324,7 +321,7 @@ local party = SpawnHeader(partyStyle, nil, addon:T({
 		self:SetHeight(52)
 	]]
 }), 'RIGHT', UIParent, 'CENTER', -360, 0)
-party:SetVisibility(PARTY_VISIBILITY)
+party:SetVisibility('party')
 
 if addon:IsForever() then
 	SpawnHeader(partyStyle, 'SecureGroupPetHeaderTemplate', addon:T({
@@ -336,7 +333,7 @@ if addon:IsForever() then
 			self:SetWidth(144)
 			self:SetHeight(26)
 		]]
-	}), 'TOPRIGHT', party, 'BOTTOMRIGHT', 0, -addon.SPACING):SetVisibility(PARTY_VISIBILITY)
+	}), 'TOPRIGHT', party, 'BOTTOMRIGHT', 0, -addon.SPACING):SetVisibility('party')
 end
 
 local raid = SpawnHeader(raidStyle, nil, addon:T({
@@ -370,8 +367,8 @@ local function updateVisibility()
 	if role ~= activeRole then
 		activeRole = role
 
-		raid:SetVisibility(role ~= 'HEALER' and RAID_VISIBILITY or 'hide')
-		raidHeal:SetVisibility(role == 'HEALER' and RAID_VISIBILITY or 'hide')
+		raid:SetVisibility(role ~= 'HEALER' and 'raid' or 'hide')
+		raidHeal:SetVisibility(role == 'HEALER' and 'raid' or 'hide')
 	end
 end
 
