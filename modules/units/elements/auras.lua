@@ -1,6 +1,14 @@
 local _, addon = ...
 
 function addon.unitShared.PostCreateAura(element, button, options)
+	if options.maxFrameCount ~= nil then
+		options.styledCount = (options.styledCount or 0) + 1
+
+		if options.styledCount > options.maxFrameCount then
+			return
+		end
+	end
+
 	Mixin(button, addon.widgetMixin)
 	button:AddBackdrop()
 
